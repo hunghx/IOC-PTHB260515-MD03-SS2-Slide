@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài 2: Kiến Trúc RESTful API & Phát Triển Java Web Service Với Spring Boot</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #818cf8;
+            --primary-dark: #3730a3;
+            --secondary: #06b6d4;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --code-bg: #1e293b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Header */
+        header {
+            height: 60px;
+            background: linear-gradient(90deg, #3730a3 0%, #4f46e5 50%, #06b6d4 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        .header-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-title i {
+            color: #38bdf8;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-icon {
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: white;
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .btn-icon:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+
+        /* Slide Main Area */
+        .presentation-container {
+            flex: 1;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            width: calc(100% - 60px);
+            max-width: 1240px;
+            height: calc(100% - 40px);
+            max-height: 740px;
+            background: var(--bg-card);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+            padding: 36px 44px;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(0.96) translateX(30px);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1) translateX(0);
+        }
+
+        /* Slide Content Components */
+        .slide-header {
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .topic-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #e0e7ff;
+            color: var(--primary-dark);
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .slide-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.25;
+        }
+
+        .slide-subtitle {
+            font-size: 1rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .slide-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        /* Grid Layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+        }
+
+        /* Cards */
+        .card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px;
+            transition: all 0.2s ease;
+        }
+
+        .card:hover {
+            border-color: var(--primary-light);
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.05);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title i {
+            color: var(--primary);
+        }
+
+        /* Accent Boxes */
+        .info-box {
+            background: #ecfeff;
+            border-left: 4px solid var(--secondary);
+            padding: 14px 18px;
+            border-radius: 0 12px 12px 0;
+            font-size: 0.92rem;
+            color: #0e7490;
+        }
+
+        /* Mock UI Elements */
+        .mock-browser {
+            background: #1e293b;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            border: 1px solid #334155;
+        }
+
+        .browser-bar {
+            background: #0f172a;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .browser-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .browser-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .browser-address {
+            flex: 1;
+            background: #1e293b;
+            color: #38bdf8;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            border: 1px solid #334155;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Code Block */
+        .code-container {
+            background: var(--code-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+
+        .code-header {
+            background: #0f172a;
+            padding: 8px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #94a3b8;
+            font-size: 0.8rem;
+            font-family: 'Fira Code', monospace;
+            border-bottom: 1px solid #334155;
+        }
+
+        pre {
+            padding: 14px 18px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.86rem;
+            line-height: 1.55;
+            color: #f8fafc;
+            overflow-x: auto;
+        }
+
+        /* Syntax colors */
+        .kw { color: #c678dd; font-weight: bold; }
+        .anno { color: #e5c07b; font-weight: bold; }
+        .str { color: #98c379; }
+        .type { color: #61afef; }
+        .cm { color: #7f848e; font-style: italic; }
+        .num { color: #d19a66; }
+
+        /* Custom Lists */
+        ul.custom-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        ul.custom-list li {
+            position: relative;
+            padding-left: 26px;
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+
+        ul.custom-list li::before {
+            content: "\f00c";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            position: absolute;
+            left: 0;
+            top: 2px;
+            color: var(--success);
+            font-size: 0.85rem;
+        }
+
+        /* Tables */
+        .styled-table {
+            width: 100%;
+            border-collapse: collapse;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+
+        .styled-table th {
+            background: var(--primary);
+            color: white;
+            text-align: left;
+            padding: 10px 14px;
+            font-size: 0.9rem;
+        }
+
+        .styled-table td {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.88rem;
+            background: white;
+        }
+
+        .styled-table tr:nth-child(even) td {
+            background: #f8fafc;
+        }
+
+        /* Visual Diagrams (SVG / Graphic Cards) */
+        .visual-diagram-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            gap: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        }
+
+        .diagram-node {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 18px;
+            border-radius: 14px;
+            background: #f8fafc;
+            border: 2px solid var(--border);
+            min-width: 110px;
+            text-align: center;
+        }
+
+        .diagram-node i {
+            font-size: 1.8rem;
+        }
+
+        .diagram-node-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .diagram-arrow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--primary);
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .diagram-arrow i {
+            font-size: 1.2rem;
+            margin-top: 2px;
+        }
+
+        /* Footer Controls */
+        footer {
+            height: 56px;
+            background: white;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px;
+            z-index: 10;
+        }
+
+        .progress-bar-container {
+            position: absolute;
+            top: -3px;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: #e2e8f0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .slide-counter {
+            font-weight: 700;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-nav {
+            padding: 7px 18px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--text-main);
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-nav:hover:not(:disabled) {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .btn-nav:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* Sidebar Drawer */
+        .drawer-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .drawer-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .drawer {
+            position: fixed;
+            top: 0;
+            left: -360px;
+            width: 360px;
+            height: 100vh;
+            background: white;
+            z-index: 101;
+            box-shadow: 10px 0 30px rgba(0,0,0,0.15);
+            transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .drawer.active {
+            left: 0;
+        }
+
+        .drawer-header {
+            padding: 16px 20px;
+            background: var(--primary-dark);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .drawer-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+        }
+
+        .drawer-item {
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: var(--text-main);
+            cursor: pointer;
+            margin-bottom: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .drawer-item:hover {
+            background: #f1f5f9;
+        }
+
+        .drawer-item.active {
+            background: #e0e7ff;
+            color: var(--primary-dark);
+            font-weight: 700;
+        }
+
+        /* Title Slide Special */
+        .title-slide-body {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            gap: 16px;
+            padding: 10px;
+        }
+
+        .main-badge {
+            background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+            color: var(--primary-dark);
+            font-weight: 800;
+            padding: 6px 18px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .main-hero-title {
+            font-size: 2.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1e1b4b 0%, #4f46e5 50%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+            max-width: 880px;
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.78rem;
+            font-family: monospace;
+        }
+        .pill-get { background: #dbeafe; color: #1e40af; }
+        .pill-post { background: #dcfce7; color: #166534; }
+        .pill-put { background: #fef3c7; color: #92400e; }
+        .pill-delete { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="header-title">
+            <i class="fa-solid fa-cubes"></i>
+            <span>[IOC] Phát Triển Dịch Vụ Web Với Spring — Bài 2</span>
+        </div>
+        <div class="header-controls">
+            <button class="btn-icon" id="btn-toc" title="Danh sách Slide (M)"><i class="fa-solid fa-list-ul"></i></button>
+            <button class="btn-icon" id="btn-fullscreen" title="Toàn màn hình (F)"><i class="fa-solid fa-expand"></i></button>
+        </div>
+    </header>
+
+    <!-- Main Slide Deck Container -->
+    <div class="presentation-container">
+
+        <!-- SLIDE 1: Title -->
+        <div class="slide active" data-slide="1">
+            <div class="title-slide-body">
+                <span class="main-badge"><i class="fa-solid fa-rocket"></i> Bài Học Số 2</span>
+                <h1 class="main-hero-title">Kiến Trúc RESTful API & Phát Triển Web Service Với Spring Boot</h1>
+                <p style="font-size: 1.1rem; color: var(--text-muted); max-width: 750px; line-height: 1.6;">
+                    Khám phá toàn bộ từ nền tảng REST API, quy tắc đặt tên Endpoint chuẩn, HTTP Methods & Status Codes, Kiến trúc 3 tầng và các Annotation cốt lõi trong Spring Boot.
+                </p>
+                <div style="display:flex; gap:16px; margin-top:10px;">
+                    <div style="background:#e0e7ff; color:#3730a3; padding:8px 16px; border-radius:10px; font-weight:700; font-size:0.9rem;">
+                        <i class="fa-solid fa-cubes"></i> Spring Boot 3.x
+                    </div>
+                    <div style="background:#ecfeff; color:#0e7490; padding:8px 16px; border-radius:10px; font-weight:700; font-size:0.9rem;">
+                        <i class="fa-solid fa-code"></i> REST API Standard
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 2: Roadmap -->
+        <div class="slide" data-slide="2">
+            <div class="slide-header">
+                <div>
+                    <span class="topic-badge"><i class="fa-solid fa-map"></i> Lộ trình bài học</span>
+                    <h2 class="slide-title">Mục Tiêu & Nội Dung Trọng Tâm Bài 2</h2>
+                </div>
+            </div>
+            <div class="slide-body grid-2">
+                <div class="card">
+                    <div class="card-title"><i class="fa-solid fa-compass"></i> Nội dung lý thuyết</div>
+                    <ul class="custom-list">
+                        <li><strong>Khái niệm RESTful API & So sánh với SOAP</strong></li>
+                        <li><strong>5 Quy tắc đặt tên Endpoint chuẩn REST</strong></li>
+                        <li><strong>Sử dụng HTTP Methods & Status Codes</strong></li>
+                        <li><strong>Kiến trúc 3 tầng (Controller - Service - Repository)</strong></li>
+                        <li><strong>Phân biệt các Mapping Annotations</strong></li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <div class="card-title"><i class="fa-solid fa-code"></i> Kỹ năng thực hành</div>
+                    <ul class="custom-list">
+                        <li><strong>Truyền tham số với `@PathVariable` & `@RequestParam`</strong></li>
+                        <li><strong>Đọc JSON/Form với `@RequestBody` & `@ModelAttribute`</strong></li>
+                        <li><strong>Tự tay viết 1 REST Controller chuẩn CRUD</strong></li>
+                        <li><strong>Kiểm thử đầy đủ các Endpoint bằng Postman</strong></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: Topic 1.1 - Sơ đồ Nhà hàng ví dụ REST -->
+        <div class="slide" data-slide="3">
+            <div class="slide-header">
+                <div>
+                    <span class="topic-badge"><i class="fa-solid fa-network-wired"></i> Chủ đề 1: REST & SOAP</span>
+                    <h2 class="slide-title">1.1 Khái Niệm RESTful API Là Gì?</h2>
+                    <div class="slide-subtitle">Mô hình ví dụ thực tế: Nhà hàng & Người phục vụ (Waiter)</div>
+                </div>
+            </div>
+            <div class="slide-body">
+                <!-- Visual Diagram Card -->
+                <div class="visual-diagram-card">
+                    <div class="diagram-node" style="border-color: #818cf8; background: #e0e7ff;">
+                        <i class="fa-solid fa-user-ninja" style="color: #3730a3;"></i>
+                        <div class="diagram-node-title" style="color: #3730a3;">Client (Frontend)</div>
+                        <div style="font-size: 0.75rem; color: #4338ca;">Khách hàng gọi món</div>
+                    </div>
+                    <div class="diagram-arrow">
+                        <span>1. Request (Order)</span>
+                        <i class="fa-solid fa-arrow-right-long"></i>
+                        <span style="margin-top:4px;">2. Response (JSON)</span>
+                        <i class="fa-solid fa-arrow-left-long" style="color: var(--success);"></i>
+                    </div>
+                    <div class="diagram-node" style="border-color: #38bdf8; background: #ecfeff;">
+                        <i class="fa-solid fa-concierge-bell" style="color: #0891b2;"></i>
+                        <div class="diagram-node-title" style="color: #0891b2;">RESTful API</div>
+                        <div style="font-size: 0.75rem; color: #0e7490;">Bồi bàn truyền tin</div>
+                    </div>
+                    <div class="diagram-arrow">
+                        <span>Xử lý & Lấy dữ liệu</span>
+                        <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                    </div>
+                    <div class="diagram-node" style="border-color: #34d399; background: #ecfdf5;">
+                        <i class="fa-solid fa-server" style="color: #059669;"></i>
+                        <div class="diagram-node-title" style="color: #059669;">Server (Spring Boot)</div>
+                        <div style="font-size: 0.75rem; color: #047857;">Nhà bếp chế biến</div>
+                    </div>
+                </div>
+
+                <div class="grid-2" style="margin-top: 10px;">
+                    <div class="card">
+                        <div class="card-title"><i class="fa-solid fa-lightbulb"></i> Giải thích đơn giản</div>
+                        <p style="font-size:0.9rem; line-height:1.5;">REST API hoạt động như một người trung gian, tiếp nhận yêu cầu từ <strong>Client (React/Vue/Mobile)</strong> gửi lên <strong>Server (Spring Boot)</strong> và trả dữ liệu về dạng <strong>JSON</strong> đóng gói siêu nhẹ.</p>
+                    </div>
+                    <div class="card" style="background:#faf5ff; border-color:#e9d5ff;">
+                        <div class="card-title" style="color:#6b21a8;"><i class="fa-solid fa-star"></i> Ba tính chất cốt lõi</div>
+                        <ul class="custom-list" style="font-size:0.88rem;">
+                            <li><strong>Stateless</strong>: Mỗi Yêu cầu độc lập, không lưu phiên làm việc.</li>
+                            <li><strong>HTTP Protocol</strong>: Tận dụng GET, POST, PUT, DELETE.</li>
+                            <li><strong>JSON Standard</strong>: Định dạng chuẩn toàn cầu.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: Topic 1.2 - Sơ đồ So sánh REST vs SOAP -->
+        <div class="slide" data-slide="4">
+            <div class="slide-header">
+                <div>
+                    <span class="topic-badge"><i class="fa-solid fa-network-wired"></i> Chủ đề 1: REST & SOAP</span>
+                    <h2 class="slide-title">1.2 So Sánh Minh Họa Định Dạng REST vs SOAP</h2>
+                    <div class="slide-subtitle">Sự khác biệt giữa Gói hàng JSON siêu nhẹ vs Gói hàng XML cồng kềnh</div>
+                </div>
+            </div>
+            <div class="slide-body grid-2">
+                <!-- REST Box -->
+                <div class="card" style="border-top: 4px solid var(--success); background:#f0fdf4;">
+                    <div class="card-title" style="color: #166534;"><i class="fa-solid fa-feather"></i> REST API (Gói dữ liệu JSON)</div>
+                    <p style="font-size: 0.85rem; color: #166534; margin-bottom: 8px;">Cú pháp đơn giản, đọc nhanh, kích thước gói tin nhỏ:</p>
+                    <div class="code-container">
+                        <pre>{
+  <span class="str">"id"</span>: <span class="num">101</span>,
+  <span class="str">"name"</span>: <span class="str">"Nguyễn Văn A"</span>,
+  <span class="str">"gpa"</span>: <span class="num">3.8</span>
+}</pre>
+                    </div>
+                </div>
+                <!-- SOAP Box -->
+                <div class="card" style="border-top: 4px solid var(--danger); background:#fef2f2;">
+                    <div class="card-title" style="color: #991b1b;"><i class="fa-solid fa-box-archive"></i> SOAP API (Gói dữ liệu XML)</div>
+                    <p style="font-size: 0.85rem; color: #991b1b; margin-bottom: 8px;">Cần đóng gói envelope, header phức tạp, kích thước lớn:</p>
+                    <div class="code-container">
+                        <pre>&lt;<span class="kw">soapenv:Envelope</span> xmlns:...&gt;
+  &lt;<span class="kw">soapenv:Body</span>&gt;
+    &lt;<span class="type">GetStudentResponse</span>&gt;
+      &lt;<span class="type">id</span>&gt;101&lt;/<span class="type">id</span>&gt;
+      &lt;<span class="type">name</span>&gt;Nguyễn Văn A&lt;/<span class="type">name</span>&gt;
+    &lt;/<span class="type">GetStudentResponse</span>&gt;
+  &lt;/<span class="kw">soapenv:Body</span>&gt;
+&lt;/<span class="kw">soapenv:Envelope</span>&gt;</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: Topic 1.3 - Khi nào chọn REST hay SOAP -->
+        <div class="slide" data-slide="5">
+            <div class="slide-header">
+                <div>
+                    <span class="topic-badge"><i class="fa-solid fa-network-wired"></i> Chủ đề 1: REST & SOAP</span>
+                    <h2 class="slide-title">1.3 Lựa Chọn REST hay SOAP Trong Thực Tế?</h2>
+                </div>
+            </div>
+            <div class="slide-body grid-2">
+                <div class="card" style="border-top: 4px solid var(--success);">
+                    <div class="card-title" style="color: var(--success);"><i class="fa-solid fa-thumbs-up"></i> Khi nào chọn REST API? ( chiếm 90%+)</div>
+                    <ul class="custom-list">
+                        <li>Ứng dụng Web hiện đại (React, Vue, Angular).</li>
+                        <li>Ứng dụng di động (Mobile App iOS / Android).</li>
+                        <li>Các hệ thống Microservices vừa và lớn.</li>
+                        <li>Cần tốc độ truyền tải dữ liệu nhanh, tiết kiệm pin & dung lượng 3G/4G.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-top: 4px solid var(--accent);">
+                    <div class="card-title" style="color: var(--accent);"><i class="fa-solid fa-building-columns"></i> Khi nào gặp SOAP?</div>
+                    <ul class="custom-list">
+                        <li>Hệ thống Ngân hàng (Core Banking cũ).</li>
+                        <li>Ứng dụng Tài chính / Bảo hiểm đòi hỏi giao dịch nghiêm ngặt ACID.</li>
+                        <li>Các hệ thống Enterprise tích hợp lâu đời.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 6: Topic 2.1 - Endpoint trực quan -->
+        <div class="slide" data-slide="6">
+            <div class="slide-header">
+                <div>
+                    <span class="topic-badge"><i class="fa-solid fa-link"></i> Chủ đề 2: Endpoint trong REST</span>
+                    <h2 class="slide-title">2.1 Khái Niệm Endpoint & Cấu Trúc URI Resource</h2>
+                </div>
+            </div>
+            <div class="slide-body">
+                <!-- Mock Browser URL bar -->
+                <div class="mock-browser" style="margin-bottom: 16px;">
+                    <div class="browser-bar">
+                        <div class="browser-dots">
+                            <span class="browser-dot" style="background:#ff5f56;"></span>
+                            <span class="browser-dot" style="background:#ffbd2e;"></span>
+                            <span class="browser-dot" style="background:#27c93f;"></span>
+                        </div>
+                        <div class="browser-address">
+                            <i class="fa-solid fa-lock" style="color:#10b981;"></i>
+                            <span>https://api.university.edu.vn/api/v1/students</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="visual-diagram-card">
+                    <div class="diagram-node" style="background:#e0e7ff; border-color:#818cf8;">
+                        <span style="font-size:0.75rem; color:#4338ca; font-weight:700;">PROTOCOL</span>
+                        <span style="font-weight:700; color:#3730a3;">https://</span>
+                    </div>
+                    <div class="diagram-node" style="background:#ecfeff; border-color:#38bdf8;">
+                        <span style="font-size:0.75rem; color:#0e7490; font-weight:700;">DOMAIN</span>
+                        <span style="font-weight:700; color:#0891b2;">api.domain.com</span>
+                    </div>
+                    <div class="diagram-node" style="background:#fef3c7; border-color:#fcd34d;">
+                        <span style="font-size:0.75rem; color:#92400e; font-weight:700;">BASE PATH</span>
+                        <span style="font-weight:700; color:#b45309;">/api/v1</span>
+                    </div>
+                    <div class="diagram-node" style="background:#dcfce7; border-color:#4ade80;">
+                        <span style="font-size:0.75rem; color:#166534; font-weight:700;">RESOURCE</span>
+                        <span style="font-weight:700; color:#15803d;">/students</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 7: Topic 2.2 - Quy tắc đặt tên Endpoint -->
+        <div class="slide" data-slide="7">
+            <div class="slide-header">
+                <div>
+                    <span class="topic-badge"><i class="fa-solid fa-link"></i> Chủ đề 2: Endpoint trong REST</span>
+                    <h2 class="slide-title">2.2 5 Quy Tắc Vàng Khi Đặt Tên Endpoint</h2>
+                </div>
+            </div>
+            <div class="slide-body grid-2">
+                <div class="card" style="background: #f0fdf4; border-color: #bbf7d0;">
+                    <div class="card-title" style="color: #166534;"><i class="fa-solid fa-check-circle"></i> ĐÚNG CHUẨN (DO)</div>
+                    <ul class="custom-list" style="font-family: monospace; font-size: 0.9rem;">
+                        <li>Dùng <strong>Danh từ số nhiều</strong>:<br><span style="color: var(--primary);">/api/v1/students</span></li>
+                        <li>Dùng <strong>chữ thường (kebab-case)</strong>:<br><span style="color: var(--primary);">/api/v1/course-registrations</span></li>
+                        <li>Dùng <strong>HTTP Method</strong> thể hiện hành động (không ghi từ "get", "add" vào URL).</li>
+                    </ul>
+                </div>
+                <div class="card" style="background: #fef2f2; border-color: #fecaca;">
+                    <div class="card-title" style="color: #991b1b;"><i class="fa-solid fa-times-circle"></i> SAI CHUẨN (DON'T)</div>
+                    <ul class="custom-list" style="font-family: monospace; font-size: 0.9rem;">
+                        <li><span style="color: var(--danger);">/api/v1/getStudentList</span> (Đưa động từ vào URL)</li>
+                        <li><span style="color: var(--danger);">/api/v1/createNewUser</span> (Dùng động từ)</li>
+                        <li><span style="color: var(--danger);">/api/v1/Student_Details.php</span> (Ký tự hoa/đuôi file)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 8: Topic 2.3 - Sơ đồ Quan hệ lồng nhau -->
+        <div class="slide" data-slide="8">
+            <div class="slide-header">
+                <div>
+                    <span class="topic-badge"><i class="fa-solid fa-link"></i> Chủ đề 2: Endpoint trong REST</span>
+                    <h2 class="slide-title">2.3 Biểu Diễn Quan Hệ Lồng Nhau & Bộ Lọc</h2>
+                </div>
+            </div>
+            <div class="slide-body">
+                <div class="card" style="margin-bottom: 16px;">
+                    <div class="card-title"><i class="fa-solid fa-sitemap"></i> Quan hệ Cha - Con (Sub-resources)</div>
+                    <p style="margin-bottom: 10px;">Khi một tài nguyên thuộc về một tài nguyên khác (VD: Các đơn hàng của 1 sinh viên cụ thể):</p>
+                    <div class="code-container">
+                        <pre><span class="cm">// Lấy danh sách các môn học của sinh viên có ID = 105</span>
+GET /api/v1/students/<span class="num">105</span>/courses
+
+<span class="cm">// Lấy đơn hàng số 5 của người dùng có ID = 12</span>
+GET /api/v1/users/<span class="num">12</span>/orders/<span class="num">5</span></pre>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title"><i class="fa-solid fa-filter"></i> Lọc, Sắp xếp & Phân trang (Query Parameters)</div>
+                    <div class="code-container">
+                        <pre><span class="cm">// Tìm kiếm sinh viên tên "Nam", lọc trang 1, lấy 10 kết quả</span>
+GET /api/v1/students?<span class="type">name</span>=Nam&<span class="type">page</span>=1&<span class="type">limit</span>=10</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 9: Topic 3.1 - HTTP Methods -->
+        <div class="slide" data-slide="9">
+            <div class="slide-header">
+                <div>
+                    <span class="topic-badge"><i class="fa-solid fa-exchange-alt"></i> Chủ đề 3: Methods & Codes</span>
+                    <h2 class="slide-title">3.1 5 HTTP Methods Cốt Lõi Khi Thiết Kế REST API</h2>
+                </div>
+            </div>
+            <div class="slide-body">
+                <table class="styled-table">
+                    <thead>
+                        <tr>
+                            <th>Method</th>
+                            <th>Mục đích sử dụng</th>
+                            <th>Hành động CRUD tương ứng</th>
+                            <th>Tính chất (Safe / Idempotent)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="status-pill pill-get">GET</span></td>
+                            <td>Lấy thông tin tài nguyên (không thay đổi dữ liệu)</td>
+                            <td><strong>READ</strong></td>
+                            <td>Safe, Idempotent</td>
+                        </tr>
+                        <tr>
+                            <td><span class="status-pill pill-post">POST</span></td>
+                            <td>Tạo mới một tài nguyên trên Server</td>
+                            <td><strong>CREATE</strong></td>
+                            <td>Non-Idempotent</td>
+                        </tr>
+                        <tr>
+                            <td><span class="status-pill pill-put">PUT</span></td>
+                            <td>Cập nhật <strong>toàn bộ</strong> tài nguyên (ghi đè)</td>
+                            <td><strong>UPDATE</strong> (Full)</td>
+                            <td>Idempotent</td>
+                        </tr>
+                        <tr>
+                            <td><span class="status-pill pill-put" style="background:#e0e7ff; color:#3730a3;">PATCH</span></td>
+                            <td>Cập nhật <strong>một phần</strong> tài nguyên (sửa vài trường)</td>
+                            <td><strong>UPDATE</strong> (Partial)</td>
+                            <td>Non-Idempotent</td>
+                        </tr>
+                        <tr>
+                            <td><span class="status-pill pill-delete">DELETE</span></td>
+                            <td>Xóa một tài nguyên khỏi Server</td>
+                            <td><strong>DELETE</strong></td>
+                            <td>Idempotent</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SLIDE 10: Topic 3.2 - Status Codes -->
+        <div class="slide" data-slide="10">
+            <div class="slide-header">
+                <div>
+                    <span class="topic-badge"><i class="fa-solid fa-exchange-alt"></i> Chủ đề 3: Methods & Codes</span>
+                    <h2 class="slide-title">3.2 Bản Đồ HTTP Status Codes Thông Dụng</h2>
+                    <div class="slide-subtitle">Mã phản hồi giúp Client biết kết quả xử lý của Server</div>
+                </div>
+            </div>
+            <div class="slide-body grid-3">
+                <div class="card" style="border-top: 4px solid var(--success);">
+                    <div class="card-title" style="color: var(--success);">2xx — Thành công</div>
+                    <ul class="custom-list" style="font-size: 0.85rem;">
+                        <li><strong>200 OK</strong>: Xử lý thành công.</li>
+                        <li><strong>201 Created</strong>: Tạo mới thành công (thường dùng cho POST).</li>
+                        <li><strong>204 No Content</strong>: Thành công nhưng không có body trả về (DELETE).</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-top: 4px solid var(--accent);">
+                    <div class="card-title" style="color: var(--accent);">4xx — Lỗi từ Client</div>
+                    <ul class="custom-list" style="font-size: 0.85rem;">
+                        <li><strong>400 Bad Request</strong>: Dữ liệu gửi lên sai định dạng.</li>
+                        <li><strong>401 Unauthorized</strong>: Chưa đăng nhập.</li>
+                        <li><strong>403 Forbidden</strong>: Không có quyền truy cập.</li>
+                        <li><strong>404 Not Found</strong>: Không tìm thấy đường dẫn / ID.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-top: 4px solid var(--danger);">
+                    <div class="card-title" style="color: var(--danger);">5xx — Lỗi từ Server</div>
+                    <ul class="custom-list" style="font-size: 0.85rem;">
+                        <li><strong>500 Internal Error</strong>: Server bị rác code / Crash ngoại lệ.</li>
+                        <li><strong>503 Service Unavailable</strong>: Server đang bảo trì / Quá tải.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 11: Topic 3.3 - Response JSON -->
+        <div class="slide" data-slide="11">
+            <div class="slide-header">
+                <div>
+                    <span class="topic-badge"><i class="fa-solid fa-exchange-alt"></i> Chủ đề 3: Methods & Codes</span>
+                    <h2 class="slide-title">3.3 Ví Dụ Cấu Trúc HTTP Response Chuẩn JSON</h2>
+                </div>
+            </div>
+            <div class="slide-body grid-2">
+                <div class="card">
+                    <div class="card-title" style="color: var(--success);"><i class="fa-solid fa-check"></i> Response Thành Công (200 OK)</div>
+                    <div class="code-container">
+                        <pre>{
+  <span class="str">"status"</span>: <span class="num">200</span>,
+  <span class="str">"message"</span>: <span class="str">"Lấy thông tin sinh viên thành công"</span>,
+  <span class="str">"data"</span>: {
+    <span class="str">"id"</span>: <span class="num">1</span>,
+    <span class="str">"name"</span>: <span class="str">"Nguyễn Văn A"</span>,
+    <span class="str">"email"</span>: <span class="str">"nva@gmail.com"</span>
+  }
+}</pre>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title" style="color: var(--danger);"><i class="fa-solid fa-triangle-exclamation"></i> Response Báo Lỗi (404 Not Found)</div>
+                    <div class="code-container">
+                        <pre>{
+  <span class="str">"status"</span>: <span class="num">404</span>,
+  <span class="str">"error"</span>: <span class="str">"Not Found"</span>,
+  <span class="str">"message"</span>: <span class="str">"Không tìm thấy sinh viên có ID = 999"</span>,
+  <span class="str">"timestamp"</span>: <span class="str">"2026-08-19T15:00:00"</span>
+}</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 12: Topic 4.1 - Sơ đồ Trực quan Kiến trúc 3 tầng -->
+        <div class="slide" data-slide="12">
+            <div class="slide-header">
+                <div>
+                    <span class="topic-badge"><i class="fa-solid fa-layer-group"></i> Chủ đề 4: Phân tầng ứng dụng</span>
+                    <h2 class="slide-title">4.1 Sơ Đồ Kiến Trúc 3 Tầng (3-Tier Architecture)</h2>
+                    <div class="slide-subtitle">Sự phân chia trách nhiệm rõ ràng trong dự án Spring Boot</div>
+                </div>
+            </div>
+            <div class="slide-body">
+                <div class="visual-diagram-card" style="padding: 20px;">
+                    <div class="diagram-node" style="border-color: #818cf8; background: #e0e7ff;">
+                        <i class="fa-solid fa-desktop" style="color: #3730a3;"></i>
+                        <div class="diagram-node-title" style="color: #3730a3;">Client</div>
+                        <div style="font-size: 0.72rem; color: #4338ca;">Postman / Web App</div>
+                    </div>
+                    <div class="diagram-arrow">
+                        <span>HTTP Request</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                    <div class="diagram-node" style="border-color: #34d399; background: #dcfce7;">
+                        <i class="fa-solid fa-globe" style="color: #059669;"></i>
+                        <div class="diagram-node-title" style="color: #059669;">Controller Layer</div>
+                        <div style="font-size: 0.72rem; color: #047857;">@RestController</div>
+                    </div>
+                    <div class="diagram-arrow">
+                        <span>Gọi Logic</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                    <div class="diagram-node" style="border-color: #fcd34d; background: #fef3c7;">
+                        <i class="fa-solid fa-gears" style="color: #d97706;"></i>
+                        <div class="diagram-node-title" style="color: #d97706;">Service Layer</div>
+                        <div style="font-size: 0.72rem; color: #b45309;">@Service</div>
+                    </div>
+                    <div class="diagram-arrow">
+                        <span>Truy vấn DB</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                    <div class="diagram-node" style="border-color: #f472b6; background: #fce7f3;">
+                        <i class="fa-solid fa-database" style="color: #db2777;"></i>
+                        <div class="diagram-node-title" style="color: #db2777;">Repository</div>
+                        <div style="font-size: 0.72rem; color: #be185d;">@Repository</div>
+                    </div>
+                </div>
+
+                <div class="grid-3" style="margin-top: 14px;">
+                    <div class="card">
+                        <div class="card-title" style="font-size: 0.95rem;"><i class="fa-solid fa-globe"></i> Controller Layer</div>
+                        <p style="font-size: 0.82rem; color: var(--text-muted);">Tiếp nhận HTTP Request, đọc tham số và trả về JSON Response.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-title" style="font-size: 0.95rem;"><i class="fa-solid fa-gears"></i> Service Layer</div>
+                        <p style="font-size: 0.82rem; color: var(--text-muted);">Xử lý logic tính toán, thuật toán, bảo mật nghiệp vụ.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-title" style="font-size: 0.95rem;"><i class="fa-solid fa-database"></i> Repository Layer</div>
+                        <p style="font-size: 0.82rem; color: var(--text-muted);">Thực thi câu lệnh SQL / JPA để lưu/lấy dữ liệu từ Database.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 13: Topic 4.2 - Annotations -->
+        <div class="slide" data-slide="13">
+            <div class="slide-header">
+                <div>
+                    <span class="topic-badge"><i class="fa-solid fa-layer-group"></i> Chủ đề 4: Phân tầng ứng dụng</span>
+                    <h2 class="slide-title">4.2 Bộ 4 Stereotype Annotations Cốt Lõi</h2>
+                </div>
+            </div>
+            <div class="slide-body grid-2">
+                <div class="card">
+                    <div class="card-title"><span class="anno">@Component</span></div>
+                    <p style="font-size: 0.88rem; margin-bottom: 8px;">Annotation tổng quát nhất. Đánh dấu một class là một <strong>Spring Bean</strong> để Spring IoC Container quản lý.</p>
+                    <div class="info-box" style="font-size:0.82rem;">Ba annotation dưới đây đều là bản mở rộng chuyên biệt của `@Component`!</div>
+                </div>
+                <div class="card">
+                    <div class="card-title"><span class="anno">@Controller / @RestController</span></div>
+                    <p style="font-size: 0.88rem;">Đánh dấu class thuộc <strong>Tầng Controller</strong> (Presentation Layer) tiếp nhận web request.</p>
+                </div>
+                <div class="card">
+                    <div class="card-title"><span class="anno">@Service</span></div>
+                    <p style="font-size: 0.88rem;">Đánh dấu class thuộc <strong>Tầng Service</strong> (Business Layer) chứa logic xử lý nghiệp vụ.</p>
+                </div>
+                <div class="card">
+                    <div class="card-title"><span class="anno">@Repository</span></div>
+                    <p style="font-size: 0.88rem;">Đánh dấu class thuộc <strong>Tầng DAO/Repository</strong> thao tác dữ liệu, tự động bắt lỗi DB Exception.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 14: Topic 4.3 - Code Phân tầng -->
+        <div class="slide" data-slide="14">
+            <div class="slide-header">
+                <div>
+                    <span class="topic-badge"><i class="fa-solid fa-layer-group"></i> Chủ đề 4: Phân tầng ứng dụng</span>
+                    <h2 class="slide-title">4.3 Minh Họa Code Luồng Gọi Giữa Các Tầng</h2>
+                </div>
+            </div>
+            <div class="slide-body">
+                <div class="code-container">
+                    <div class="code-header">
+                        <span>LuongPhanTangExample.java</span>
+                    </div>
+                    <pre><span class="cm">// 1. TẦNG CONTROLLER</span>
+<span class="anno">@RestController</span>
+<span class="kw">public class</span> <span class="type">StudentController</span> {
+    <span class="anno">@Autowired</span>
+    <span class="kw">private</span> <span class="type">StudentService</span> studentService; <span class="cm">// Tiêm Service vào Controller</span>
+
+    <span class="anno">@GetMapping</span>(<span class="str">"/students"</span>)
+    <span class="kw">public</span> <span class="type">List</span>&lt;<span class="type">Student</span>&gt; <span class="anno">getAll</span>() {
+        <span class="kw">return</span> studentService.getStudents(); <span class="cm">// Ủy quyền cho Service xử lý</span>
+    }
+}
+
+<span class="cm">// 2. TẦNG SERVICE</span>
+<span class="anno">@Service</span>
+<span class="kw">public class</span> <span class="type">StudentService</span> {
+    <span class="anno">@Autowired</span>
+    <span class="kw">private</span> <span class="type">StudentRepository</span> studentRepository; <span class="cm">// Tiêm Repository vào Service</span>
+
+    <span class="kw">public</span> <span class="type">List</span>&lt;<span class="type">Student</span>&gt; <span class="anno">getStudents</span>() {
+        <span class="kw">return</span> studentRepository.findAll();
+    }
+}</pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 15: Topic 5.1 - Controller vs RestController -->
+        <div class="slide" data-slide="15">
+            <div class="slide-header">
+                <div>
+                    <span class="topic-badge"><i class="fa-solid fa-code"></i> Chủ đề 5: Controller Annotations</span>
+                    <h2 class="slide-title">5.1 Phân Biệt `@Controller` vs `@RestController`</h2>
+                </div>
+            </div>
+            <div class="slide-body grid-2">
+                <div class="card">
+                    <div class="card-title"><span class="anno">@Controller</span> (Truyền thống)</div>
+                    <p style="font-size: 0.85rem; margin-bottom: 10px;">Dùng trong web MVC truyền thống. Trả về file <strong>HTML/JSP</strong>.</p>
+                    <div class="code-container">
+                        <pre><span class="anno">@Controller</span>
+<span class="kw">public class</span> <span class="type">WebController</span> {
+    <span class="anno">@GetMapping</span>(<span class="str">"/home"</span>)
+    <span class="kw">public</span> <span class="type">String</span> <span class="anno">homePage</span>() {
+        <span class="kw">return</span> <span class="str">"index"</span>; <span class="cm">// Trả về index.html</span>
+    }
+}</pre>
+                    </div>
+                </div>
+                <div class="card" style="border-color: var(--primary);">
+                    <div class="card-title" style="color: var(--primary);"><span class="anno">@RestController</span> (Chuyên REST API)</div>
+                    <p style="font-size: 0.85rem; margin-bottom: 10px;">Bằng <strong>`@Controller` + `@ResponseBody`</strong>. Trả về <strong>JSON Data</strong>.</p>
+                    <div class="code-container">
+                        <pre><span class="anno">@RestController</span>
+<span class="kw">public class</span> <span class="type">ApiController</span> {
+    <span class="anno">@GetMapping</span>(<span class="str">"/api/data"</span>)
+    <span class="kw">public</span> <span class="type">Student</span> <span class="anno">getData</span>() {
+        <span class="kw">return new</span> <span class="type">Student</span>(<span class="str">"Nam"</span>); <span class="cm">// JSON</span>
+    }
+}</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 16: Topic 5.2 - Mapping Annotations -->
+        <div class="slide" data-slide="16">
+            <div class="slide-header">
+                <div>
+                    <span class="topic-badge"><i class="fa-solid fa-code"></i> Chủ đề 5: Controller Annotations</span>
+                    <h2 class="slide-title">5.2 `@RequestMapping` & Các Mapping Viết Tắt</h2>
+                </div>
+            </div>
+            <div class="slide-body">
+                <div class="card" style="margin-bottom: 14px;">
+                    <div class="card-title"><span class="anno">@RequestMapping</span> (Cách viết dài truyền thống)</div>
+                    <div class="code-container">
+                        <pre><span class="anno">@RequestMapping</span>(value = <span class="str">"/students"</span>, method = <span class="type">RequestMethod</span>.GET)</pre>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title" style="color: var(--success);"><i class="fa-solid fa-bolt"></i> Các Shortcut Annotations (Khuyên dùng)</div>
+                    <table class="styled-table" style="margin-top: 6px;">
+                        <thead>
+                            <tr><th>Shortcut Annotation</th><th>Tương đương với @RequestMapping</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><span class="anno">@GetMapping("/url")</span></td><td>method = RequestMethod.GET</td></tr>
+                            <tr><td><span class="anno">@PostMapping("/url")</span></td><td>method = RequestMethod.POST</td></tr>
+                            <tr><td><span class="anno">@PutMapping("/url")</span></td><td>method = RequestMethod.PUT</td></tr>
+                            <tr><td><span class="anno">@DeleteMapping("/url")</span></td><td>method = RequestMethod.DELETE</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 17: Topic 5.3 - Code RequestMapping Ví dụ -->
+        <div class="slide" data-slide="17">
+            <div class="slide-header">
+                <div>
+                    <span class="topic-badge"><i class="fa-solid fa-code"></i> Chủ đề 5: Controller Annotations</span>
+                    <h2 class="slide-title">5.3 Minh Họa Cấu Hình URL Ở Cấp Class & Method</h2>
+                </div>
+            </div>
+            <div class="slide-body">
+                <div class="code-container">
+                    <pre><span class="anno">@RestController</span>
+<span class="anno">@RequestMapping</span>(<span class="str">"/api/v1/students"</span>) <span class="cm">// Base URL chung cho tất cả API trong Class</span>
+<span class="kw">public class</span> <span class="type">StudentController</span> {
+
+    <span class="cm">// URL cuối cùng: GET /api/v1/students</span>
+    <span class="anno">@GetMapping</span>
+    <span class="kw">public</span> <span class="type">List</span>&lt;<span class="type">Student</span>&gt; <span class="anno">getAllStudents</span>() { ... }
+
+    <span class="cm">// URL cuối cùng: GET /api/v1/students/10</span>
+    <span class="anno">@GetMapping</span>(<span class="str">"/{id}"</span>)
+    <span class="kw">public</span> <span class="type">Student</span> <span class="anno">getStudentById</span>(<span class="anno">@PathVariable</span> <span class="type">Long</span> id) { ... }
+}</pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 18: Topic 6.1 - Sơ đồ PathVariable -->
+        <div class="slide" data-slide="18">
+            <div class="slide-header">
+                <div>
+                    <span class="topic-badge"><i class="fa-solid fa-arrow-right-to-bracket"></i> Chủ đề 6: Param vs PathVariable</span>
+                    <h2 class="slide-title">6.1 Sơ Đồ Minh Họa `@PathVariable` (Biến Trên URL Path)</h2>
+                </div>
+            </div>
+            <div class="slide-body grid-2">
+                <div class="card">
+                    <div class="card-title"><i class="fa-solid fa-eye"></i> Trực quan hóa đường dẫn URL</div>
+                    <div class="mock-browser" style="margin-top:10px;">
+                        <div class="browser-bar">
+                            <div class="browser-address">
+                                <span>/api/v1/students/</span><strong style="color:#f59e0b; background:#fef3c7; padding:2px 6px; border-radius:4px;">105</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 14px; font-size:0.88rem; color:var(--text-muted);">
+                        Giá trị <code>105</code> nằm trực tiếp trên URL path sẽ được trích xuất vào biến <code>id</code> trong Java.
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title"><i class="fa-solid fa-code"></i> Code Spring Boot</div>
+                    <div class="code-container">
+                        <pre><span class="anno">@GetMapping</span>(<span class="str">"/students/{studentId}"</span>)
+<span class="kw">public</span> <span class="type">Student</span> <span class="anno">getById</span>(
+    <span class="anno">@PathVariable</span>(<span class="str">"studentId"</span>) <span class="type">Long</span> id
+) {
+    <span class="cm">// id sẽ mang giá trị 105</span>
+    <span class="kw">return</span> studentService.findById(id);
+}</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 19: Topic 6.2 - Sơ đồ RequestParam -->
+        <div class="slide" data-slide="19">
+            <div class="slide-header">
+                <div>
+                    <span class="topic-badge"><i class="fa-solid fa-arrow-right-to-bracket"></i> Chủ đề 6: Param vs PathVariable</span>
+                    <h2 class="slide-title">6.2 Sơ Đồ Minh Họa `@RequestParam` (Query String)</h2>
+                </div>
+            </div>
+            <div class="slide-body grid-2">
+                <div class="card">
+                    <div class="card-title"><i class="fa-solid fa-eye"></i> Trực quan hóa Query Parameters</div>
+                    <div class="mock-browser" style="margin-top:10px;">
+                        <div class="browser-bar">
+                            <div class="browser-address">
+                                <span>/api/v1/students</span><strong style="color:#06b6d4;">?keyword=Nam&limit=5</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 14px; font-size:0.88rem; color:var(--text-muted);">
+                        Các tham số nằm sau dấu <code>?</code> dùng cho mục đích lọc (Filter), tìm kiếm hoặc phân trang.
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title"><i class="fa-solid fa-code"></i> Code Spring Boot</div>
+                    <div class="code-container">
+                        <pre><span class="anno">@GetMapping</span>(<span class="str">"/students"</span>)
+<span class="kw">public</span> <span class="type">List</span>&lt;<span class="type">Student</span>&gt; <span class="anno">search</span>(
+    <span class="anno">@RequestParam</span>(name = <span class="str">"keyword"</span>, required = <span class="kw">false</span>) <span class="type">String</span> kw,
+    <span class="anno">@RequestParam</span>(defaultValue = <span class="str">"10"</span>) <span class="type">int</span> limit
+) {
+    <span class="kw">return</span> studentService.search(kw, limit);
+}</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 20: Topic 6.3 - So sánh PathVariable vs RequestParam -->
+        <div class="slide" data-slide="20">
+            <div class="slide-header">
+                <div>
+                    <span class="topic-badge"><i class="fa-solid fa-arrow-right-to-bracket"></i> Chủ đề 6: Param vs PathVariable</span>
+                    <h2 class="slide-title">6.3 So Sánh `@PathVariable` vs `@RequestParam`</h2>
+                </div>
+            </div>
+            <div class="slide-body">
+                <table class="styled-table">
+                    <thead>
+                        <tr><th>Tiêu chí</th><th>@PathVariable</th><th>@RequestParam</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Đường dẫn URL mẫu</strong></td><td><code>/api/students/15</code></td><td><code>/api/students?id=15</code></td></tr>
+                        <tr><td><strong>Mục đích chính</strong></td><td>Xác định tài nguyên cụ thể (Identifiable Resource)</td><td>Lọc, tìm kiếm, phân trang (Filter/Paging/Search)</td></tr>
+                        <tr><td><strong>Tính bắt buộc</strong></td><td>Luôn bắt buộc trong URL path</td><td>Có thể tùy chọn (required = false, defaultValue)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SLIDE 21: Topic 7.1 - @RequestBody -->
+        <div class="slide" data-slide="21">
+            <div class="slide-header">
+                <div>
+                    <span class="topic-badge"><i class="fa-solid fa-file-import"></i> Chủ đề 7: RequestBody vs ModelAttribute</span>
+                    <h2 class="slide-title">7.1 Giới Thiệu `@RequestBody` (Chuyển JSON thành Java Object)</h2>
+                </div>
+            </div>
+            <div class="slide-body grid-2">
+                <div class="card">
+                    <div class="card-title"><i class="fa-solid fa-gears"></i> Cơ chế chuyển đổi tự động (Jackson)</div>
+                    <div class="visual-diagram-card" style="flex-direction:column; padding:12px;">
+                        <div style="font-family:monospace; background:#1e293b; color:#fff; padding:6px 12px; border-radius:6px; font-size:0.78rem;">
+                            JSON: {"name": "Nam", "email": "nam@gmail.com"}
+                        </div>
+                        <i class="fa-solid fa-arrow-down" style="color:var(--primary);"></i>
+                        <div style="font-weight:700; color:var(--success); font-size:0.85rem;">
+                            Java Object (Student student)
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title"><i class="fa-solid fa-code"></i> Code Spring Boot</div>
+                    <div class="code-container">
+                        <pre><span class="anno">@PostMapping</span>(<span class="str">"/students"</span>)
+<span class="kw">public</span> <span class="type">Student</span> <span class="anno">createStudent</span>(
+    <span class="anno">@RequestBody</span> <span class="type">Student</span> student <span class="cm">// Đọc JSON từ Request Body</span>
+) {
+    <span class="kw">return</span> studentService.save(student);
+}</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 22: Topic 7.2 - @ModelAttribute -->
+        <div class="slide" data-slide="22">
+            <div class="slide-header">
+                <div>
+                    <span class="topic-badge"><i class="fa-solid fa-file-import"></i> Chủ đề 7: RequestBody vs ModelAttribute</span>
+                    <h2 class="slide-title">7.2 Giới Thiệu `@ModelAttribute` (Nhận HTML Form Data)</h2>
+                </div>
+            </div>
+            <div class="slide-body grid-2">
+                <div class="card">
+                    <div class="card-title"><i class="fa-solid fa-align-left"></i> Cơ chế Form Submit</div>
+                    <p style="font-size: 0.85rem; line-height: 1.5;">Dùng cho ứng dụng HTML Web truyền thống. Ánh xạ các trường của `<form>` trong HTML vào thuộc tính Java Object.</p>
+                </div>
+                <div class="card">
+                    <div class="card-title"><i class="fa-solid fa-code"></i> Code Spring Boot</div>
+                    <div class="code-container">
+                        <pre><span class="anno">@PostMapping</span>(<span class="str">"/students/form"</span>)
+<span class="kw">public</span> <span class="type">String</span> <span class="anno">submitForm</span>(
+    <span class="anno">@ModelAttribute</span> <span class="type">StudentForm</span> form <span class="cm">// Ánh xạ các field của Form HTML</span>
+) {
+    <span class="kw">return</span> <span class="str">"Form submitted: "</span> + form.getName();
+}</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 23: Topic 7.3 - So sánh RequestBody vs ModelAttribute -->
+        <div class="slide" data-slide="23">
+            <div class="slide-header">
+                <div>
+                    <span class="topic-badge"><i class="fa-solid fa-file-import"></i> Chủ đề 7: RequestBody vs ModelAttribute</span>
+                    <h2 class="slide-title">7.3 So Sánh `@RequestBody` vs `@ModelAttribute`</h2>
+                </div>
+            </div>
+            <div class="slide-body">
+                <table class="styled-table">
+                    <thead>
+                        <tr><th>Đặc điểm</th><th>@RequestBody</th><th>@ModelAttribute</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Content-Type</strong></td><td><code>application/json</code></td><td><code>application/x-www-form-urlencoded</code> hoặc <code>multipart/form-data</code></td></tr>
+                        <tr><td><strong>Nguồn dữ liệu</strong></td><td>HTTP Request Body (Chuỗi JSON)</td><td>Form HTML submit / Key-Value params</td></tr>
+                        <tr><td><strong>Ứng dụng phổ biến</strong></td><td><strong>REST API Service</strong> (Web frontend SPA, Mobile App)</td><td>Web ứng dụng truyền thống (Spring MVC render HTML)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SLIDE 24: Topic 8.1 - Student API Spec -->
+        <div class="slide" data-slide="24">
+            <div class="slide-header">
+                <div>
+                    <span class="topic-badge"><i class="fa-solid fa-laptop-code"></i> Chủ đề 8: Thực hành CRUD Demo</span>
+                    <h2 class="slide-title">8.1 Thiết Kế RESTful API Quản Lý Sinh Viên</h2>
+                </div>
+            </div>
+            <div class="slide-body">
+                <table class="styled-table">
+                    <thead>
+                        <tr><th>HTTP Method</th><th>Endpoint URL</th><th>Mô tả hành động</th><th>Status Code</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><span class="status-pill pill-get">GET</span></td><td><code>/api/v1/students</code></td><td>Lấy danh sách tất cả sinh viên</td><td>200 OK</td></tr>
+                        <tr><td><span class="status-pill pill-get">GET</span></td><td><code>/api/v1/students/{id}</code></td><td>Lấy chi tiết sinh viên theo ID</td><td>200 OK / 404</td></tr>
+                        <tr><td><span class="status-pill pill-post">POST</span></td><td><code>/api/v1/students</code></td><td>Thêm mới sinh viên (Nhận JSON)</td><td>201 Created</td></tr>
+                        <tr><td><span class="status-pill pill-put">PUT</span></td><td><code>/api/v1/students/{id}</code></td><td>Cập nhật sinh viên theo ID</td><td>200 OK</td></tr>
+                        <tr><td><span class="status-pill pill-delete">DELETE</span></td><td><code>/api/v1/students/{id}</code></td><td>Xóa sinh viên theo ID</td><td>204 No Content</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SLIDE 25: Topic 8.2 - Full Code Controller -->
+        <div class="slide" data-slide="25">
+            <div class="slide-header">
+                <div>
+                    <span class="topic-badge"><i class="fa-solid fa-laptop-code"></i> Chủ đề 8: Thực hành CRUD Demo</span>
+                    <h2 class="slide-title">8.2 Mã Nguồn Trọn Vẹn `StudentController.java`</h2>
+                </div>
+            </div>
+            <div class="slide-body">
+                <div class="code-container">
+                    <pre><span class="anno">@RestController</span>
+<span class="anno">@RequestMapping</span>(<span class="str">"/api/v1/students"</span>)
+<span class="kw">public class</span> <span class="type">StudentController</span> {
+    
+    <span class="anno">@GetMapping</span> <span class="cm">// 1. Lấy danh sách</span>
+    <span class="kw">public</span> <span class="type">ResponseEntity</span>&lt;<span class="type">List</span>&lt;<span class="type">Student</span>&gt;&gt; <span class="anno">getAll</span>() { ... }
+
+    <span class="anno">@GetMapping</span>(<span class="str">"/{id}"</span>) <span class="cm">// 2. Lấy theo ID</span>
+    <span class="kw">public</span> <span class="type">ResponseEntity</span>&lt;<span class="type">Student</span>&gt; <span class="anno">getById</span>(<span class="anno">@PathVariable</span> <span class="type">Long</span> id) { ... }
+
+    <span class="anno">@PostMapping</span> <span class="cm">// 3. Tạo mới</span>
+    <span class="kw">public</span> <span class="type">ResponseEntity</span>&lt;<span class="type">Student</span>&gt; <span class="anno">create</span>(<span class="anno">@RequestBody</span> <span class="type">Student</span> student) { ... }
+
+    <span class="anno">@PutMapping</span>(<span class="str">"/{id}"</span>) <span class="cm">// 4. Cập nhật</span>
+    <span class="kw">public</span> <span class="type">ResponseEntity</span>&lt;<span class="type">Student</span>&gt; <span class="anno">update</span>(<span class="anno">@PathVariable</span> <span class="type">Long</span> id, <span class="anno">@RequestBody</span> <span class="type">Student</span> student) { ... }
+
+    <span class="anno">@DeleteMapping</span>(<span class="str">"/{id}"</span>) <span class="cm">// 5. Xóa</span>
+    <span class="kw">public</span> <span class="type">ResponseEntity</span>&lt;<span class="type">Void</span>&gt; <span class="anno">delete</span>(<span class="anno">@PathVariable</span> <span class="type">Long</span> id) { ... }
+}</pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 26: Topic 8.3 - Sơ đồ Giả lập Postman -->
+        <div class="slide" data-slide="26">
+            <div class="slide-header">
+                <div>
+                    <span class="topic-badge"><i class="fa-solid fa-laptop-code"></i> Chủ đề 8: Thực hành CRUD Demo</span>
+                    <h2 class="slide-title">8.3 Giao Diện Kiểm Thử API Bằng Postman</h2>
+                </div>
+            </div>
+            <div class="slide-body">
+                <!-- Mock Postman Window -->
+                <div class="mock-browser">
+                    <div class="browser-bar" style="background:#ff6c37;">
+                        <span style="color:white; font-weight:700; font-size:0.85rem;"><i class="fa-solid fa-paper-plane"></i> Postman — POST Request Demo</span>
+                    </div>
+                    <div style="padding:14px; background:#18181b; color:#fff;">
+                        <div style="display:flex; gap:10px; margin-bottom:10px;">
+                            <span style="background:#22c55e; color:white; padding:4px 10px; border-radius:4px; font-weight:700; font-size:0.8rem;">POST</span>
+                            <span style="background:#27272a; color:#a1a1aa; padding:4px 12px; border-radius:4px; flex:1; font-family:monospace; font-size:0.85rem;">http://localhost:8080/api/v1/students</span>
+                            <span style="background:#0284c7; color:white; padding:4px 14px; border-radius:4px; font-weight:700; font-size:0.8rem;">Send</span>
+                        </div>
+                        <div style="font-size:0.78rem; color:#a1a1aa; margin-bottom:4px;">Body (raw JSON):</div>
+                        <pre style="padding:8px; background:#09090b; border-radius:6px; font-size:0.8rem;">{ "name": "Nguyễn Văn A", "email": "nva@gmail.com" }</pre>
+                        <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; background:#27272a; padding:6px 12px; border-radius:4px;">
+                            <span style="color:#4ade80; font-weight:700; font-size:0.82rem;">Status: 201 Created</span>
+                            <span style="color:#a1a1aa; font-size:0.75rem;">Time: 45 ms</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 27: Summary -->
+        <div class="slide" data-slide="27">
+            <div class="slide-header">
+                <div>
+                    <span class="topic-badge"><i class="fa-solid fa-graduation-cap"></i> Tổng kết bài học</span>
+                    <h2 class="slide-title">Những Điểm Cốt Lõi Cần Ghi Nhớ</h2>
+                </div>
+            </div>
+            <div class="slide-body grid-2">
+                <div class="card">
+                    <div class="card-title" style="color: var(--primary);"><i class="fa-solid fa-bookmark"></i> 5 Từ Khóa Vàng</div>
+                    <ul class="custom-list">
+                        <li><strong>REST API</strong> dùng định dạng JSON nhẹ nhàng, giao tiếp qua HTTP.</li>
+                        <li>Đặt tên Endpoint luôn dùng <strong>Danh từ số nhiều</strong>.</li>
+                        <li>Đúng HTTP Method: <strong>GET, POST, PUT, DELETE</strong>.</li>
+                        <li>Kiến trúc 3 tầng: <strong>Controller $\rightarrow$ Service $\rightarrow$ Repository</strong>.</li>
+                        <li>Dùng <strong>`@RequestBody`</strong> để nhận JSON trong REST API.</li>
+                    </ul>
+                </div>
+                <div class="card" style="background: #eef2ff;">
+                    <div class="card-title" style="color: var(--primary-dark);"><i class="fa-solid fa-pen-ruler"></i> Bài Tập Về Nhà</div>
+                    <p style="line-height: 1.5; font-size: 0.9rem;">Tự viết một REST Controller quản lý <strong>Sản phẩm (ProductController)</strong> gồm 5 endpoint CRUD chuẩn RESTful và thực hiện test đầy đủ bằng Postman!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 28: Q&A -->
+        <div class="slide" data-slide="28">
+            <div class="title-slide-body">
+                <span class="main-badge" style="background:#dcfce7; color:#15803d;"><i class="fa-solid fa-comments"></i> Hỏi & Đáp</span>
+                <h1 class="main-hero-title" style="font-size: 3rem;">Cảm Ơn Các Bạn Đã Theo Dõi!</h1>
+                <p style="font-size: 1.15rem; color: var(--text-muted);">Các bạn có thắc mắc gì về RESTful API hay Spring Controller không?</p>
+                <div style="margin-top: 16px; font-weight: 600; color: var(--primary);">Chúc các bạn thực hành tốt bài lab tiếp theo!</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Sidebar Drawer for Quick Navigation -->
+    <div class="drawer-overlay" id="drawer-overlay"></div>
+    <div class="drawer" id="drawer">
+        <div class="drawer-header">
+            <h3><i class="fa-solid fa-list"></i> Danh Sách Slide</h3>
+            <button class="btn-icon" id="btn-close-drawer"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="drawer-list" id="drawer-list"></div>
+    </div>
+
+    <!-- Footer Controls -->
+    <footer>
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div class="slide-counter">
+            <span id="current-slide-num">1</span> / <span id="total-slides-num">28</span>
+        </div>
+        <div class="nav-buttons">
+            <button class="btn-nav" id="btn-prev"><i class="fa-solid fa-arrow-left"></i> Trước</button>
+            <button class="btn-nav" id="btn-next">Tiếp <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+    </footer>
+
+    <!-- Presentation Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const slides = document.querySelectorAll('.slide');
+            const totalSlides = slides.length;
+            let currentSlide = 1;
+
+            const currentSlideNumEl = document.getElementById('current-slide-num');
+            const totalSlidesNumEl = document.getElementById('total-slides-num');
+            const progressBar = document.getElementById('progress-bar');
+            const btnPrev = document.getElementById('btn-prev');
+            const btnNext = document.getElementById('btn-next');
+            const btnToc = document.getElementById('btn-toc');
+            const btnFullscreen = document.getElementById('btn-fullscreen');
+            const drawer = document.getElementById('drawer');
+            const drawerOverlay = document.getElementById('drawer-overlay');
+            const btnCloseDrawer = document.getElementById('btn-close-drawer');
+            const drawerList = document.getElementById('drawer-list');
+
+            totalSlidesNumEl.textContent = totalSlides;
+
+            // Render Drawer items
+            slides.forEach((slide, index) => {
+                const slideNum = index + 1;
+                const titleEl = slide.querySelector('.slide-title') || slide.querySelector('.main-hero-title');
+                const titleText = titleEl ? titleEl.textContent.trim() : `Slide ${slideNum}`;
+
+                const item = document.createElement('div');
+                item.className = `drawer-item ${slideNum === 1 ? 'active' : ''}`;
+                item.innerHTML = `<span>${slideNum}. ${titleText}</span>`;
+                item.addEventListener('click', () => {
+                    goToSlide(slideNum);
+                    closeDrawer();
+                });
+                drawerList.appendChild(item);
+            });
+
+            function updateSlide() {
+                slides.forEach(slide => {
+                    slide.classList.remove('active');
+                    if (parseInt(slide.getAttribute('data-slide')) === currentSlide) {
+                        slide.classList.add('active');
+                    }
+                });
+
+                currentSlideNumEl.textContent = currentSlide;
+                progressBar.style.width = `${(currentSlide / totalSlides) * 100}%`;
+
+                btnPrev.disabled = currentSlide === 1;
+                btnNext.disabled = currentSlide === totalSlides;
+
+                // Update drawer active state
+                const drawerItems = drawerList.querySelectorAll('.drawer-item');
+                drawerItems.forEach((item, idx) => {
+                    if (idx + 1 === currentSlide) {
+                        item.classList.add('active');
+                    } else {
+                        item.classList.remove('active');
+                    }
+                });
+            }
+
+            function goToSlide(slideNum) {
+                if (slideNum >= 1 && slideNum <= totalSlides) {
+                    currentSlide = slideNum;
+                    updateSlide();
+                }
+            }
+
+            function nextSlide() {
+                if (currentSlide < totalSlides) {
+                    currentSlide++;
+                    updateSlide();
+                }
+            }
+
+            function prevSlide() {
+                if (currentSlide > 1) {
+                    currentSlide--;
+                    updateSlide();
+                }
+            }
+
+            function toggleDrawer() {
+                drawer.classList.toggle('active');
+                drawerOverlay.classList.toggle('active');
+            }
+
+            function closeDrawer() {
+                drawer.classList.remove('active');
+                drawerOverlay.classList.remove('active');
+            }
+
+            function toggleFullscreen() {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(err => {
+                        console.error(`Error attempting to enable fullscreen: ${err.message}`);
+                    });
+                } else {
+                    if (document.exitFullscreen) {
+                        document.exitFullscreen();
+                    }
+                }
+            }
+
+            // Event Listeners
+            btnNext.addEventListener('click', nextSlide);
+            btnPrev.addEventListener('click', prevSlide);
+            btnToc.addEventListener('click', toggleDrawer);
+            btnCloseDrawer.addEventListener('click', closeDrawer);
+            drawerOverlay.addEventListener('click', closeDrawer);
+            btnFullscreen.addEventListener('click', toggleFullscreen);
+
+            // Keyboard Shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                    nextSlide();
+                } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                    prevSlide();
+                } else if (e.key === 'Home') {
+                    goToSlide(1);
+                } else if (e.key === 'End') {
+                    goToSlide(totalSlides);
+                } else if (e.key.toLowerCase() === 'f') {
+                    toggleFullscreen();
+                } else if (e.key.toLowerCase() === 'm') {
+                    toggleDrawer();
+                }
+            });
+
+            updateSlide();
+        });
+    </script>
+</body>
+</html>
